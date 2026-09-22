@@ -5,9 +5,8 @@ plugins {
 
 android {
     namespace = "net.buildabrowser.example.embedding.android"
-    compileSdk {
-        version = release(37)
-    }
+    compileSdk = 37
+    compileSdkMinor = 1
 
     defaultConfig {
         applicationId = "net.buildabrowser.example.embedding.android"
@@ -21,11 +20,19 @@ android {
 
     buildTypes {
         release {
-            optimization {
-                enable = false
-            }
+            isMinifyEnabled = false
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+        }
+        create("noAssertions") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks.add("release")
         }
     }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
@@ -33,9 +40,21 @@ android {
     buildFeatures {
         compose = true
     }
+
+    packaging {
+        resources {
+            pickFirsts.add("META-INF/licenses/WHATWG.txt")
+        }
+    }
 }
 
 dependencies {
+
+    // TODO: Update on v0.1.0 release
+    implementation(libs.bab.embedding.android)
+    implementation(libs.t2003.logger.impl)
+    implementation(libs.t2003.logger.binder)
+
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material3)
